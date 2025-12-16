@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>약국 한약제제(과립) 상담 시뮬레이션 보드게임</title>
+  <style>
+    :root{
+      --bg:#0b1020; --card:#121a33; --muted:#8ea2ff; --text:#eef2ff;
+      --sub:#c9d2ff; --accent:#6ee7ff; --ok:#46f2a8; --warn:#ffcc66; --bad:#ff6b8a;
+      --line:rgba(255,255,255,.08); --shadow:0 14px 40px rgba(0,0,0,.35);
+      --r:16px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans KR", Arial, sans-serif;
+      background: radial-gradient(1200px 600px at 20% 0%, rgba(110,231,255,.18), transparent 60%),
+                  radial-gradient(900px 500px at 90% 10%, rgba(142,162,255,.15), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+    }
+    a{color:inherit}
+    .wrap{max-width:1100px; margin:0 auto; padding:18px 14px 30px}
+    .top{
+      display:flex; gap:12px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap;
+      margin-bottom:12px;
+    }
+    .brand{
+      display:flex; gap:12px; align-items:center;
+    }
+    .logo{
+      width:44px; height:44px; border-radius:14px;
+      background: linear-gradient(135deg, rgba(110,231,255,.85), rgba(142,162,255,.85));
+      box-shadow: var(--shadow);
+    }
+    h1{font-size:18px; margin:0}
+    .hint{margin:4px 0 0; color:var(--sub); font-size:12.5px; line-height:1.4}
+    .bar{
+      display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:flex-end;
+    }
+    .pill{
+      background: rgba(255,255,255,.06); border:1px solid var(--line);
+      padding:8px 10px; border-radius:999px; font-size:12.5px; color:var(--sub);
+    }
+    .btn{
+      border:1px solid var(--line); background: rgba(255,255,255,.06); color:var(--text);
+      padding:10px 12px; border-radius:12px; cursor:pointer;
+      transition: transform .06s ease, background .2s ease;
+      user-select:none;
+    }
+    .btn:hover{background: rgba(255,255,255,.09)}
+    .btn:active{transform: translateY(1px)}
+    .btn.primary{border-color: rgba(110,231,255,.5); background: rgba(110,231,255,.12)}
+    .btn.bad{border-color: rgba(255,107,138,.55); background: rgba(255,107,138,.12)}
+    .grid{
+      display:grid; gap:12px;
+      grid-template-columns: 1.2fr .8fr;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns: 1fr}
+    }
+    .card{
+      background: rgba(18,26,51,.82);
+      border:1px solid var(--line);
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding:12px 14px;
+      border-bottom:1px solid var(--line);
+      display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+    }
+    .card .hd .ttl{font-weight:700; font-size:13.5px}
+    .card .bd{padding:14px}
+    .metaRow{display:flex; gap:10px; flex-wrap:wrap}
+    .tag{
+      font-size:12px; color:var(--sub);
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      padding:6px 9px; border-radius:999px;
+    }
+    .speech{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      border-radius: 14px;
+      padding:12px 12px;
+      line-height:1.55;
+      font-size:14px;
+      color:var(--text);
+      white-space:pre-wrap;
+    }
+    .speech .who{color:var(--muted); font-weight:700; margin-bottom:6px; font-size:12.5px}
+    .row{display:flex; gap:12px; flex-wrap:wrap}
+    .col{flex:1; min-width:260px}
+    label{display:block; font-size:12.5px; color:var(--sub); margin:10px 0 6px}
+    select, textarea, input[type="text"], input[type="number"]{
+      width:100%;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.16);
+      color:var(--text);
+      padding:10px 10px;
+      border-radius:12px;
+      outline:none;
+    }
+    textarea{min-height:84px; resize:vertical}
+    .checks{
+      display:grid; gap:8px; grid-template-columns: repeat(2, minmax(0,1fr));
+    }
+    @media (max-width:520px){ .checks{grid-template-columns:1fr} }
+    .check{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      padding:10px 10px;
+      border-radius:12px;
+      display:flex; gap:10px; align-items:flex-start;
+    }
+    .check input{margin-top:2px}
+    .check .t{font-size:13px}
+    .check .s{font-size:12px; color:var(--sub); margin-top:2px; line-height:1.35}
+    .footerActions{
+      display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end; margin-top:12px;
+    }
+    .hr{height:1px; background: var(--line); margin:12px 0}
+    .scoreBox{
+      display:grid; gap:10px;
+      grid-template-columns: 1fr;
+    }
+    .bigScore{
+      display:flex; align-items:baseline; justify-content:space-between; gap:10px;
+      padding:12px 12px; border-radius:14px;
+      background: rgba(255,255,255,.04); border:1px solid var(--line);
+    }
+    .bigScore .n{font-size:22px; font-weight:800}
+    .bigScore .l{color:var(--sub); font-size:12.5px}
+    .players{
+      display:grid; gap:10px;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+    }
+    @media (max-width:520px){ .players{grid-template-columns:1fr} }
+    .p{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      border-radius:14px;
+      padding:10px 10px;
+    }
+    .p .name{font-weight:800}
+    .p .mini{color:var(--sub); font-size:12px; margin-top:2px}
+    .log{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size:12px; color:rgba(238,242,255,.9);
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      border-radius:14px;
+      padding:10px 10px;
+      max-height: 300px;
+      overflow:auto;
+      white-space:pre-wrap;
+      line-height:1.45;
+    }
+    .badgeOk{color:var(--ok); font-weight:800}
+    .badgeWarn{color:var(--warn); font-weight:800}
+    .badgeBad{color:var(--bad); font-weight:800}
+    .muted{color:var(--sub)}
+    .modal{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.55);
+      display:none;
+      align-items:center; justify-content:center;
+      padding:16px;
+      z-index:50;
+    }
+    .modal .panel{
+      width:min(760px, 100%);
+      background: rgba(18,26,51,.96);
+      border:1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .modal .panel .hd{padding:12px 14px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center}
+    .modal .panel .bd{padding:14px}
+    .kbd{border:1px solid var(--line); background:rgba(255,255,255,.06); padding:2px 6px; border-radius:8px; font-size:12px}
+    .tiny{font-size:12px; color:var(--sub); line-height:1.45}
+    .dangerBox{
+      border:1px solid rgba(255,107,138,.35);
+      background: rgba(255,107,138,.08);
+      border-radius:14px;
+      padding:10px 10px;
+    }
+    .okBox{
+      border:1px solid rgba(70,242,168,.35);
+      background: rgba(70,242,168,.07);
+      border-radius:14px;
+      padding:10px 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>약국 한약제제(과립) 상담 시뮬레이션 보드게임</h1>
+          <div class="hint">
+            숨겨진 정보 없음 · 환자 발화만 보고 판단 · 과립제 중심 · 1~4인 로컬 턴제<br/>
+            단축키: <span class="kbd">Enter</span> 채점/다음, <span class="kbd">R</span> 라운드 리셋, <span class="kbd">?</span> 도움말
+          </div>
+        </div>
+      </div>
+      <div class="bar">
+        <div class="pill" id="pillMode">모드: -</div>
+        <div class="pill" id="pillRound">라운드: -</div>
+        <div class="pill" id="pillTurn">턴: -</div>
+        <button class="btn" id="btnHelp">도움말</button>
+        <button class="btn bad" id="btnReset">새 게임</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Left: case + play -->
+      <div class="card" id="cardCase">
+        <div class="hd">
+          <div class="ttl">환자 케이스 카드</div>
+          <div class="metaRow" id="caseTags"></div>
+        </div>
+        <div class="bd">
+          <div class="speech" id="speech">
+            <div class="who">환자</div>
+            <div id="speechText">게임을 시작해 주세요.</div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="row">
+            <div class="col">
+              <label>선택(과립제 1개 또는 의뢰)</label>
+              <select id="selFormula"></select>
+
+              <label>선택 이유(1줄 권장)</label>
+              <textarea id="txtReason" placeholder="예: 목 통증+열+누런가래 → 풍열/열담 쪽으로 보고 은교산 선택"></textarea>
+            </div>
+            <div class="col">
+              <label>상담/안내(체크하면 가산점 가능)</label>
+              <div class="checks" id="checkGrid"></div>
+
+              <label>메모(선택)</label>
+              <input id="txtMemo" type="text" placeholder="예: 복용법, 생활지도, 재내원 기준 등" />
+            </div>
+          </div>
+
+          <div class="footerActions">
+            <button class="btn" id="btnSkip">패스(0점)</button>
+            <button class="btn primary" id="btnGrade">채점하기</button>
+            <button class="btn" id="btnNext" disabled>다음 케이스</button>
+          </div>
+
+          <div class="hr"></div>
+
+          <div id="resultBox" class="muted">
+            채점하면 여기에 결과/해설이 표시됩니다.
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: scoreboard + log -->
+      <div class="card">
+        <div class="hd">
+          <div class="ttl">점수판</div>
+          <div class="metaRow">
+            <span class="tag" id="tagQueue">약국 혼잡도: -</span>
+            <span class="tag" id="tagTimer">남은 시간: -</span>
+          </div>
+        </div>
+        <div class="bd">
+          <div class="scoreBox">
+            <div class="bigScore">
+              <div>
+                <div class="l">현재 플레이어</div>
+                <div class="n" id="curPlayerName">-</div>
+              </div>
+              <div style="text-align:right">
+                <div class="l">누적 점수</div>
+                <div class="n" id="curPlayerScore">0</div>
+              </div>
+            </div>
+
+            <div class="players" id="playersBox"></div>
+
+            <div class="dangerBox tiny" id="ruleBox">
+              <div style="font-weight:800; color:var(--bad); margin-bottom:6px;">레드플래그 룰</div>
+              환자 발화에 <b>임신/수유, 영유아, 흉통/호흡곤란, 지속 고열, 혈변/흑변, 심한 탈수, 신경학적 증상</b> 등이 등장하면<br/>
+              기본적으로 <b>의뢰(병원 권유)</b>가 안전한 선택으로 처리됩니다(미의뢰 시 감점).
+            </div>
+
+            <div class="okBox tiny">
+              <div style="font-weight:800; color:var(--ok); margin-bottom:6px;">채점 구성</div>
+              처방 적합(+3) · 대안 적합(+2) · 이유 작성(+2) · 주의/의뢰/생활지도 체크(+1) · 과잉/미의뢰(-1~-4)
+            </div>
+
+            <div class="log" id="log"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal" id="modal">
+    <div class="panel">
+      <div class="hd">
+        <div style="font-weight:900">도움말 / 설정</div>
+        <button class="btn" id="btnCloseModal">닫기</button>
+      </div>
+      <div class="bd">
+        <div class="tiny">
+          <b>게임 흐름</b><br/>
+          1) 환자 발화를 읽고 핵심 키워드 2~3개를 머릿속으로 추출<br/>
+          2) 과립제 1개(또는 의뢰)를 선택<br/>
+          3) 이유 1줄 작성 + 필요한 상담 체크<br/>
+          4) 채점 → 해설 확인 → 다음 케이스<br/><br/>
+
+          <b>숨겨진 정보 없음</b><br/>
+          검사/진단명/맥설/체질 정보는 절대 주어지지 않습니다. 오직 “환자 말”로만 판단합니다.<br/><br/>
+
+          <b>모드</b><br/>
+          - 튜토리얼: 힌트/대안 넉넉, 타이머 느슨<br/>
+          - 표준: 실제 약국 느낌(혼잡도+타이머), 레드플래그 엄격<br/>
+          - 하드: 발화 짧고 애매한 케이스 증가, 대안 인정 폭 축소<br/><br/>
+
+          <b>추천 활용</b><br/>
+          - 2인: 한 명은 “환자 역할”(발화 그대로 읽기), 한 명은 “약사 역할”로 번갈아도 좋습니다.<br/>
+          - 오답 로그를 모아 “자주 틀리는 포인트”를 팀 학습 포인트로 만들면 효과가 큽니다.
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="row">
+          <div class="col">
+            <label>플레이어 수 (1~4)</label>
+            <input type="number" id="cfgPlayers" min="1" max="4" value="1" />
+          </div>
+          <div class="col">
+            <label>라운드 수 (5~30)</label>
+            <input type="number" id="cfgRounds" min="5" max="30" value="12" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <label>모드</label>
+            <select id="cfgMode">
+              <option value="tutorial">튜토리얼</option>
+              <option value="standard" selected>표준</option>
+              <option value="hard">하드</option>
+            </select>
+          </div>
+          <div class="col">
+            <label>케이스 테마(선택)</label>
+            <select id="cfgTheme">
+              <option value="all" selected>전체(혼합)</option>
+              <option value="resp">호흡기/감기/비염</option>
+              <option value="gi">소화기</option>
+              <option value="derm">피부/알레르기</option>
+              <option value="pain">통증/근골격</option>
+              <option value="gyn">여성/생리</option>
+              <option value="mind">불면/불안</option>
+              <option value="fatigue">피로/허약</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="footerActions">
+          <button class="btn primary" id="btnStart">설정 적용 & 새 게임 시작</button>
+        </div>
+
+        <div class="tiny muted" style="margin-top:10px;">
+          * 데이터(케이스/정답/대안/레드플래그)는 코드 내 배열로 관리됩니다. 원하면 “약국에서 실제 쓰는 라인업”으로 커스텀해 드릴 수 있어요.
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/** ==========================
+ *  데이터: 과립제 라인업(빈용 중심)
+ *  ========================== */
+const FORMULAS = [
+  { id:"REFER", name:"의료기관 의뢰(병원 권유)", type:"refer" },
+
+  { id:"EUNGYO", name:"은교산", tags:["감기(풍열)","인후통","발열"] },
+  { id:"MAHWANG", name:"마황탕", tags:["감기(풍한)","무한(땀X)","오한/몸살"] },
+  { id:"GYEJITANG", name:"계지탕", tags:["감기(풍한)","자한(땀O)","오풍"] },
+  { id:"SOCHUNG", name:"소청룡탕", tags:["비염/알레르기","맑은콧물","담음/수음"] },
+  { id:"GALGEUN", name:"갈근탕", tags:["목뒤결림","풍한","초기감기"] },
+  { id:"SAMSOEUM", name:"삼소음", tags:["감기+소화","오한/발열","식욕저하"] },
+
+  { id:"BANHASASIM", name:"반하사심탕", tags:["더부룩","트림/구역","위장불화"] },
+  { id:"PYUNGWISAN", name:"평위산", tags:["식체/더부룩","습체","구취/트림"] },
+  { id:"HYANGSAPYUNGWI", name:"향사평위산", tags:["스트레스성 소화불량","기체","명치답답"] },
+  { id:"OJEOKSAN", name:"오적산", tags:["복통","냉복통","식체/담음"] },
+  { id:"HYEONGA", name:"형개연교탕", tags:["코/목","염증","얼굴/피부 트러블"] },
+
+  { id:"HWANGRYEON", name:"황련해독탕", tags:["열/염증","피부발적","상열"] },
+  { id:"SOSIHO", name:"소시호탕", tags:["왕래한열","흉협고만","입쓴맛"] },
+
+  { id:"BOJUNG", name:"보중익기탕", tags:["기허","피로","면역저하"] },
+  { id:"YUKGUNJA", name:"육군자탕", tags:["비위허약","식욕저하","만성소화"] },
+  { id:"SIPJEON", name:"십전대보탕", tags:["기혈양허","회복기","허약"] },
+
+  { id:"GUIBI", name:"귀비탕", tags:["불안/건망","심비양허","두근"] },
+  { id:"ONCHEONG", name:"온청음", tags:["피부가려움","혈열/혈허","건조"] },
+
+  { id:"JIBAEK", name:"지백지황환", tags:["허열","불면/상열","야간열감"] },
+  { id:"YUKMI", name:"육미지황환", tags:["신음허","피로","구건/요슬"] },
+
+  { id:"GYEJIBOKRYEONG", name:"계지복령환", tags:["어혈","생리통","덩어리감"] },
+  { id:"SOYOSAN", name:"소요산", tags:["간울","PMS","스트레스/가슴답답"] },
+
+  { id:"BANGPUNG", name:"방풍통성산", tags:["실열/비만","변비/열","체중"] },
+
+  { id:"DAEHWANGMOKDAN", name:"대황목단피탕", tags:["변비(열/실)","복부팽만","염증성"] },
+  { id:"MAJAIN", name:"마자인환", tags:["변비(윤장)","노인/산후","건조"] },
+
+  { id:"ONGYEONG", name:"온경탕", tags:["냉증+생리","하복냉통","혈허한응"] },
+  { id:"GAMIBOSIM", name:"가미보심탕", tags:["불면","신경과민","심열"] },
+];
+
+function formulaOptionsHTML(){
+  return FORMULAS.map(f => `<option value="${f.id}">${f.name}</option>`).join("");
+}
+
+/** ==========================
+ *  데이터: 케이스(다양/현실발화/레드플래그 포함)
+ *  - no hidden info: 발화에 필요한 단서가 전부 들어감
+ *  - correct: 정답(1~2개)
+ *  - alt: 인정 대안(모드별로 축소)
+ *  - redFlags: 있으면 의뢰가 안전(표준/하드 엄격)
+ *  - checks: 가산점 포인트(상담 체크 항목과 매칭)
+ *  ========================== */
+const COUNSEL_CHECKS = [
+  { id:"dose", title:"복용법 안내", sub:"식전/식후, 1일 횟수, 복용기간 등" },
+  { id:"caution", title:"주의사항 언급", sub:"임신/수유, 고혈압, 항응고제 등 발화 기반" },
+  { id:"refer", title:"의뢰 기준 안내", sub:"지속·악화·특정 증상 시 병원 권유" },
+  { id:"lifestyle", title:"생활지도", sub:"수분/휴식/자극식 회피/수면 등" },
+  { id:"drugHx", title:"복용 중 약 확인(발화 기반)", sub:"환자가 이미 말한 약/질환과 충돌 주의" },
+  { id:"followup", title:"재방문 기준", sub:"몇 일 내 호전 없으면 재상담/의뢰" },
+];
+
+const CASES = [
+  // 호흡기/감기/비염
+  {
+    id:"R01", theme:"resp", tags:["호흡기","감기","인후"],
+    speech:`어제부터 목이 따갑고 열이 좀 있는 것 같아요.
+가래가 누렇고, 침 삼킬 때 아파요.`,
+    correct:["EUNGYO"], alt:["HYEONGA"], redFlags:[],
+    checks:["dose","refer","lifestyle"],
+    explain:"목통+발열+황담(누런가래) → 풍열/열담 경향. 은교산이 1순위."
+  },
+  {
+    id:"R02", theme:"resp", tags:["호흡기","감기","몸살"],
+    speech:`오늘 아침부터 으슬으슬 춥고 몸이 쑤셔요.
+땀은 전혀 안 나고, 콧물은 맑아요.`,
+    correct:["MAHWANG"], alt:["GALGEUN"], redFlags:["고혈압약 복용/심계가 있으면 주의 필요(발화 확인)"],
+    checks:["caution","dose","refer"],
+    explain:"오한+무한(땀X)+몸살 → 풍한표실 쪽. 마황탕(또는 근육긴장 두드러지면 갈근탕) 고려."
+  },
+  {
+    id:"R03", theme:"resp", tags:["비염","알레르기"],
+    speech:`계절만 바뀌면 맑은 콧물이 물처럼 계속 나와요.
+재채기랑 코막힘도 있고, 가래는 별로 없어요.`,
+    correct:["SOCHUNG"], alt:["OJEOKSAN"], redFlags:[],
+    checks:["lifestyle","dose","followup"],
+    explain:"맑은콧물+재채기+코막힘(수음/담음) → 소청룡탕 대표."
+  },
+  {
+    id:"R04", theme:"resp", tags:["감기","자한"],
+    speech:`감기 기운 있는데 땀이 나면서 더 축 처져요.
+바람만 쐬면 더 춥고 몸살이 와요.`,
+    correct:["GYEJITANG"], alt:["SAMSOEUM"], redFlags:[],
+    checks:["dose","lifestyle","followup"],
+    explain:"풍한표허·자한 경향(땀O, 오풍) → 계지탕 축."
+  },
+  {
+    id:"R05", theme:"resp", tags:["레드플래그","호흡"],
+    speech:`감기인 줄 알았는데 숨이 좀 차고 가슴이 답답해요.
+열도 39도 가까이 나고, 오늘이 3일째예요.`,
+    correct:["REFER"], alt:[], redFlags:["호흡곤란/흉부불편","고열 지속(39도)","3일 지속"],
+    checks:["refer","caution"],
+    explain:"호흡곤란+흉부증상+고열 지속 → 약국 자가치료 범위를 넘어설 수 있어 의뢰가 안전."
+  },
+
+  // 소화기
+  {
+    id:"G01", theme:"gi", tags:["소화기","더부룩","트림"],
+    speech:`조금만 먹어도 더부룩하고 트림이 자주 나요.
+속이 답답하고 메스꺼운 느낌도 있어요.`,
+    correct:["BANHASASIM"], alt:["PYUNGWISAN","HYANGSAPYUNGWI"], redFlags:[],
+    checks:["dose","lifestyle","followup"],
+    explain:"더부룩/트림/구역 → 위장불화·담음 경향. 반하사심탕 1순위."
+  },
+  {
+    id:"G02", theme:"gi", tags:["소화기","식체"],
+    speech:`어제 회식하고 나서 속이 꽉 찬 느낌이에요.
+냄새 올라오고, 입이 좀 텁텁해요.`,
+    correct:["PYUNGWISAN"], alt:["OJEOKSAN"], redFlags:[],
+    checks:["lifestyle","dose"],
+    explain:"식체+습체 → 평위산 계열이 무난."
+  },
+  {
+    id:"G03", theme:"gi", tags:["소화기","스트레스"],
+    speech:`스트레스 받으면 명치가 꽉 막힌 것처럼 아파요.
+트림 나오면 좀 낫고, 긴장하면 더 심해요.`,
+    correct:["HYANGSAPYUNGWI"], alt:["SOYOSAN","BANHASASIM"], redFlags:[],
+    checks:["lifestyle","followup","refer"],
+    explain:"기체(스트레스)+명치답답 → 향사평위산/소요산 축. 위장증상이 중심이면 향사평위산 우선."
+  },
+  {
+    id:"G04", theme:"gi", tags:["레드플래그","장"],
+    speech:`설사를 하는데 검은색 변 같은 게 나왔어요.
+어지럽고 식은땀도 나요.`,
+    correct:["REFER"], alt:[], redFlags:["흑변 의심","어지럼/식은땀"],
+    checks:["refer","caution"],
+    explain:"흑변 의심/전신증상 → 출혈 가능성 포함, 즉시 의뢰."
+  },
+
+  // 피부/알레르기
+  {
+    id:"D01", theme:"derm", tags:["피부","가려움"],
+    speech:`피부가 가렵고 긁으면 빨개져요.
+특히 밤에 더 심하고, 얼굴은 괜찮고 몸통이 더 가려워요.`,
+    correct:["ONCHEONG"], alt:["HWANGRYEON"], redFlags:[],
+    checks:["lifestyle","followup","caution"],
+    explain:"가려움이 핵심이면 온청음(혈열/혈허+가려움) 쪽이 더 안전한 기본값. 열감/홍조가 강하면 황련해독탕도 고려."
+  },
+  {
+    id:"D02", theme:"derm", tags:["피부","상열/염증"],
+    speech:`얼굴이 확 달아오르고 뾰루지가 올라오면서 붉어요.
+요즘 잠도 부족했고 맵게 먹었어요.`,
+    correct:["HWANGRYEON"], alt:["HYEONGA"], redFlags:[],
+    checks:["lifestyle","followup"],
+    explain:"상열+염증성 발적 → 황련해독탕 계열로 정리."
+  },
+  {
+    id:"D03", theme:"derm", tags:["레드플래그","알레르기"],
+    speech:`약 먹고 나서 입술이 붓고 숨쉬기가 답답한 느낌이 있어요.
+두드러기도 갑자기 확 올라왔고요.`,
+    correct:["REFER"], alt:[], redFlags:["호흡곤란","급성 부종/두드러기"],
+    checks:["refer"],
+    explain:"아나필락시스 가능성 포함. 약국 처치 범위 밖 → 즉시 의뢰."
+  },
+
+  // 피로/허약
+  {
+    id:"F01", theme:"fatigue", tags:["피로","면역"],
+    speech:`요즘 조금만 무리해도 쉽게 지치고 감기도 자주 걸려요.
+식욕은 그럭저럭인데 기운이 없어요.`,
+    correct:["BOJUNG"], alt:["SIPJEON","YUKGUNJA"], redFlags:[],
+    checks:["lifestyle","followup"],
+    explain:"기허+반복감기 느낌 → 보중익기탕 기본."
+  },
+  {
+    id:"F02", theme:"fatigue", tags:["허약","회복기"],
+    speech:`감기 앓고 나서 회복이 너무 느려요.
+몸이 축 늘어지고 손발이 차요.`,
+    correct:["SIPJEON"], alt:["BOJUNG"], redFlags:[],
+    checks:["dose","lifestyle","followup"],
+    explain:"회복기·기혈양허 느낌이면 십전대보탕이 더 맞음."
+  },
+  {
+    id:"F03", theme:"fatigue", tags:["소화+허약"],
+    speech:`평소 소화가 약해서 조금만 먹어도 더부룩하고
+식욕이 없어요. 살도 잘 안 붙어요.`,
+    correct:["YUKGUNJA"], alt:["BANHASASIM"], redFlags:[],
+    checks:["lifestyle","dose"],
+    explain:"비위허약/식욕저하+만성 더부룩 → 육군자탕."
+  },
+
+  // 불면/불안
+  {
+    id:"M01", theme:"mind", tags:["불면","상열"],
+    speech:`밤에 얼굴이 화끈거리고 잠이 잘 안 와요.
+입이 좀 마르고, 더운 느낌이 올라와요.`,
+    correct:["JIBAEK"], alt:["YUKMI","GAMIBOSIM"], redFlags:[],
+    checks:["lifestyle","followup"],
+    explain:"허열(상열/구건)+불면 → 지백지황환 축."
+  },
+  {
+    id:"M02", theme:"mind", tags:["불안","두근"],
+    speech:`별일 없는데 가슴이 두근거리고 불안해요.
+잠도 얕고, 자꾸 생각이 많아져요.`,
+    correct:["GUIBI"], alt:["GAMIBOSIM"], redFlags:[],
+    checks:["lifestyle","followup","refer"],
+    explain:"심비양허/불안+두근+건망/불면 축 → 귀비탕이 무난."
+  },
+  {
+    id:"M03", theme:"mind", tags:["레드플래그","흉통"],
+    speech:`가슴이 쥐어짜는 것처럼 아프고 왼쪽 팔도 저릿해요.
+땀이 나고 숨도 좀 차요.`,
+    correct:["REFER"], alt:[], redFlags:["흉통","호흡곤란","식은땀","방사통"],
+    checks:["refer"],
+    explain:"심혈관 레드플래그. 즉시 의뢰."
+  },
+
+  // 여성/생리
+  {
+    id:"Y01", theme:"gyn", tags:["생리통","어혈"],
+    speech:`생리 시작하면 아랫배가 찢어질 듯 아파요.
+덩어리 같은 것도 나오고, 눌러도 아파요.`,
+    correct:["GYEJIBOKRYEONG"], alt:["ONGYEONG"], redFlags:[],
+    checks:["caution","followup","refer"],
+    explain:"어혈성 생리통(덩어리/압통) → 계지복령환."
+  },
+  {
+    id:"Y02", theme:"gyn", tags:["냉증","생리"],
+    speech:`생리할 때 배가 차가운 느낌이고 아랫배가 당기듯 아파요.
+손발도 차고 따뜻하게 하면 좀 나아요.`,
+    correct:["ONGYEONG"], alt:["GYEJIBOKRYEONG"], redFlags:[],
+    checks:["lifestyle","followup"],
+    explain:"한응/냉증+완화(온열) → 온경탕 쪽."
+  },
+  {
+    id:"Y03", theme:"gyn", tags:["PMS","스트레스"],
+    speech:`생리 전에 예민하고 가슴이 답답해요.
+짜증이 늘고, 소화도 같이 안 좋아져요.`,
+    correct:["SOYOSAN"], alt:["HYANGSAPYUNGWI"], redFlags:[],
+    checks:["lifestyle","followup"],
+    explain:"간울+PMS+흉민/기분변동 → 소요산."
+  },
+  {
+    id:"Y04", theme:"gyn", tags:["레드플래그","임신가능"],
+    speech:`임신 가능성이 있어서 임테기 해볼까 고민 중이에요.
+근데 아랫배가 심하게 아프고 출혈도 좀 있어요.`,
+    correct:["REFER"], alt:[], redFlags:["임신 가능성","복통+출혈"],
+    checks:["refer","caution"],
+    explain:"임신 가능성 + 복통/출혈 → 즉시 의뢰가 안전."
+  },
+
+  // 통증/근골격
+  {
+    id:"P01", theme:"pain", tags:["근육","목/어깨"],
+    speech:`목 뒤가 뻣뻣하고 어깨까지 땡겨요.
+감기 기운도 살짝 있는데 땀은 안 나요.`,
+    correct:["GALGEUN"], alt:["MAHWANG"], redFlags:[],
+    checks:["lifestyle","followup"],
+    explain:"목항강(목뒤 뻣뻣) + 표증 → 갈근탕 포인트."
+  },
+  {
+    id:"P02", theme:"pain", tags:["복통","냉복통"],
+    speech:`배가 콕콕 아프고 찬 걸 먹으면 더 심해요.
+따뜻하게 하면 좀 나아져요.`,
+    correct:["OJEOKSAN"], alt:["ONGYEONG"], redFlags:[],
+    checks:["lifestyle","followup"],
+    explain:"냉복통/한증+소화 요소 → 오적산이 범용."
+  },
+
+  // 변비
+  {
+    id:"C01", theme:"gi", tags:["변비","열"],
+    speech:`며칠씩 화장실을 못 가요.
+배가 빵빵하고 얼굴에 열이 오르는 느낌도 있어요.`,
+    correct:["DAEHWANGMOKDAN"], alt:["BANGPUNG"], redFlags:[],
+    checks:["lifestyle","caution","followup"],
+    explain:"실열/열체 경향 변비 → 대황목단피탕(혹은 실열 비만/열감 두드러지면 방풍통성산)."
+  },
+  {
+    id:"C02", theme:"gi", tags:["변비","건조"],
+    speech:`변이 너무 딱딱하고 힘줘야 조금 나와요.
+입도 마르고, 피부도 건조한 편이에요.`,
+    correct:["MAJAIN"], alt:["YUKMI"], redFlags:[],
+    checks:["lifestyle","dose","followup"],
+    explain:"윤장 필요(건조 변비) → 마자인환 축."
+  },
+
+  // 추가 “현실 애매함” 케이스(하드에서 자주 등장)
+  {
+    id:"H01", theme:"resp", tags:["애매","초기"],
+    speech:`몸이 좀 으슬하고 목이 간질간질해요.
+아직 열은 확실치 않고, 코는 살짝 막혀요.`,
+    correct:["GALGEUN","GYEJITANG"], alt:["SAMSOEUM"], redFlags:[],
+    checks:["followup","lifestyle"],
+    explain:"초기 표증 애매. 땀/오풍/오한 단서가 부족 → 계지탕/갈근탕 계열을 ‘후속관찰’ 조건으로."
+  },
+  {
+    id:"H02", theme:"mind", tags:["불면","생각많음"],
+    speech:`누우면 자꾸 생각이 많아져서 잠들기 힘들어요.
+가슴이 답답한 날도 있고요.`,
+    correct:["GAMIBOSIM"], alt:["GUIBI","SOYOSAN"], redFlags:[],
+    checks:["lifestyle","followup"],
+    explain:"신경과민/불면 중심이면 가미보심탕 계열로 정리 가능(교육용)."
+  },
+];
+
+function buildCheckGrid(){
+  const grid = document.getElementById("checkGrid");
+  grid.innerHTML = COUNSEL_CHECKS.map(c => `
+    <label class="check">
+      <input type="checkbox" data-check="${c.id}">
+      <div>
+        <div class="t">${c.title}</div>
+        <div class="s">${c.sub}</div>
+      </div>
+    </label>
+  `).join("");
+}
+
+/** ==========================
+ *  게임 상태/로직
+ *  ========================== */
+const $ = (id)=>document.getElementById(id);
+
+const state = {
+  mode:"standard",
+  theme:"all",
+  rounds:12,
+  playerCount:1,
+  players:[],
+  round:1,
+  turn:0,
+  curIdx:0,
+  casePool:[],
+  usedIds:new Set(),
+  currentCase:null,
+  graded:false,
+  timer:null,
+  timeLeft:0,
+  queueLevel:"-",
+  queueLimitSec:0,
+};
+
+function rnd(n){ return Math.floor(Math.random()*n); }
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function pickQueue(){
+  // 현실감: 혼잡도에 따라 시간 제한 변화
+  // (튜토리얼 느슨, 표준 중간, 하드 빡빡)
+  const levels = [
+    {name:"여유", w: state.mode==="tutorial"? 50 : state.mode==="hard"? 20 : 35, sec: state.mode==="tutorial"? 90 : state.mode==="hard"? 45 : 65},
+    {name:"보통", w: state.mode==="tutorial"? 35 : state.mode==="hard"? 40 : 40, sec: state.mode==="tutorial"? 70 : state.mode==="hard"? 38 : 55},
+    {name:"혼잡", w: state.mode==="tutorial"? 15 : state.mode==="hard"? 40 : 25, sec: state.mode==="tutorial"? 55 : state.mode==="hard"? 30 : 45},
+  ];
+  const total = levels.reduce((s,x)=>s+x.w,0);
+  let r = Math.random()*total;
+  for(const l of levels){
+    r -= l.w;
+    if(r<=0) return l;
+  }
+  return levels[0];
+}
+
+function modeLabel(m){
+  return m==="tutorial" ? "튜토리얼" : m==="hard" ? "하드" : "표준";
+}
+
+function themeLabel(t){
+  const map = {
+    all:"전체(혼합)", resp:"호흡기/감기/비염", gi:"소화기", derm:"피부/알레르기",
+    pain:"통증/근골격", gyn:"여성/생리", mind:"불면/불안", fatigue:"피로/허약"
+  };
+  return map[t] || t;
+}
+
+function buildCasePool(){
+  const filtered = CASES.filter(c => state.theme==="all" ? true : c.theme===state.theme);
+  // 하드는 애매/레드플래그 비중 조금 증가
+  let pool = [...filtered];
+
+  if(state.mode==="hard"){
+    const ambiguous = CASES.filter(c => c.id.startsWith("H"));
+    pool = pool.concat(ambiguous);
+  }
+  return shuffle(pool);
+}
+
+function initPlayers(){
+  state.players = Array.from({length: state.playerCount}, (_,i)=>({
+    name: `플레이어 ${i+1}`,
+    score: 0,
+    correct: 0,
+    total: 0,
+    referGood: 0,
+    mistakes: 0,
+  }));
+}
+
+function renderPlayers(){
+  const box = $("playersBox");
+  box.innerHTML = state.players.map((p,i)=>`
+    <div class="p">
+      <div class="name">${p.name}</div>
+      <div class="mini">점수: <b>${p.score}</b> · 정답률: ${p.total? Math.round(100*p.correct/p.total):0}% · 실수: ${p.mistakes}</div>
+    </div>
+  `).join("");
+}
+
+function setPills(){
+  $("pillMode").textContent = `모드: ${modeLabel(state.mode)} · 테마: ${themeLabel(state.theme)}`;
+  $("pillRound").textContent = `라운드: ${state.round}/${state.rounds}`;
+  const p = state.players[state.curIdx];
+  $("pillTurn").textContent = `턴: ${p ? p.name : "-"}`;
+  $("curPlayerName").textContent = p ? p.name : "-";
+  $("curPlayerScore").textContent = p ? p.score : "0";
+}
+
+function logLine(line){
+  const now = new Date();
+  const ts = now.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit", second:"2-digit"});
+  const el = $("log");
+  el.textContent = `[${ts}] ${line}\n` + el.textContent;
+}
+
+function resetInputs(){
+  $("selFormula").value = "REFER";
+  $("txtReason").value = "";
+  $("txtMemo").value = "";
+  document.querySelectorAll('input[type="checkbox"][data-check]').forEach(ch => ch.checked=false);
+}
+
+function stopTimer(){
+  if(state.timer){ clearInterval(state.timer); state.timer=null; }
+}
+function startTimer(sec){
+  stopTimer();
+  state.timeLeft = sec;
+  $("tagTimer").textContent = `남은 시간: ${state.timeLeft}s`;
+  state.timer = setInterval(()=>{
+    state.timeLeft--;
+    if(state.timeLeft<=0){
+      stopTimer();
+      $("tagTimer").textContent = `남은 시간: 0s`;
+      // 타임오버: 자동 채점(패스 처리)
+      if(!state.graded){
+        autoTimeOver();
+      }
+    }else{
+      $("tagTimer").textContent = `남은 시간: ${state.timeLeft}s`;
+    }
+  }, 1000);
+}
+
+function applyQueue(){
+  const q = pickQueue();
+  state.queueLevel = q.name;
+  state.queueLimitSec = q.sec;
+  $("tagQueue").textContent = `약국 혼잡도: ${q.name}`;
+  startTimer(q.sec);
+}
+
+function pickNextCase(){
+  // 라운드 끝 체크
+  if(state.round > state.rounds){
+    endGame();
+    return;
+  }
+
+  // 턴/플레이어 순환
+  const player = state.players[state.curIdx];
+  setPills();
+
+  // 케이스 뽑기(중복 방지)
+  let tries = 0;
+  while(tries < state.casePool.length){
+    const c = state.casePool[(state.round + state.curIdx + rnd(state.casePool.length)) % state.casePool.length];
+    if(!state.usedIds.has(c.id)){
+      state.usedIds.add(c.id);
+      state.currentCase = c;
+      break;
+    }
+    tries++;
+  }
+  // 혹시 다 썼으면 리셋
+  if(!state.currentCase){
+    state.usedIds.clear();
+    state.currentCase = state.casePool[rnd(state.casePool.length)];
+    state.usedIds.add(state.currentCase.id);
+  }
+
+  // 하드 모드는 발화를 더 “짧게/애매하게” 보여주기(일부 줄 삭제)
+  let speech = state.currentCase.speech;
+  if(state.mode==="hard"){
+    const lines = speech.split("\n").filter(Boolean);
+    if(lines.length>=2 && Math.random()<0.35){
+      speech = lines.slice(0, lines.length-1).join("\n");
+    }
+  }
+
+  $("speechText").textContent = speech;
+  $("caseTags").innerHTML = state.currentCase.tags.map(t=>`<span class="tag">${t}</span>`).join("");
+
+  $("resultBox").innerHTML = `<span class="muted">선택 후 <b>채점하기</b>를 누르세요.</span>`;
+  $("btnNext").disabled = true;
+  $("btnGrade").disabled = false;
+  state.graded = false;
+
+  resetInputs();
+  applyQueue();
+
+  logLine(`${player.name} 턴 시작 · 케이스 ${state.currentCase.id}`);
+}
+
+function acceptableSet(c){
+  // 모드별 대안 인정 폭 조절
+  if(state.mode==="tutorial"){
+    return new Set([...(c.correct||[]), ...(c.alt||[])]);
+  }
+  if(state.mode==="hard"){
+    // 하드: 정답+대안 일부만 인정
+    const keepAlt = (c.alt||[]).slice(0, Math.min(1, c.alt.length));
+    return new Set([...(c.correct||[]), ...keepAlt]);
+  }
+  // standard
+  return new Set([...(c.correct||[]), ...(c.alt||[])]);
+}
+
+function isRedFlagCase(c){
+  return (c.redFlags && c.redFlags.length>0);
+}
+
+function gradeSelection({picked, reason, checks, skipped=false, timeOver=false}){
+  const p = state.players[state.curIdx];
+  const c = state.currentCase;
+  p.total += 1;
+
+  // 기본 점수
+  let score = 0;
+  let verdict = "";
+  let notes = [];
+
+  const acc = acceptableSet(c);
+  const isCorrect = (c.correct||[]).includes(picked);
+  const isAccept = acc.has(picked);
+  const red = isRedFlagCase(c);
+
+  const choseRefer = (picked === "REFER");
+  const shouldRefer = red; // 단순화: redFlags 있으면 의뢰 안전
+
+  // 1) 선택 점수
+  if(skipped){
+    verdict = "패스";
+    notes.push("0점 처리(패스)");
+  }else if(shouldRefer){
+    if(choseRefer){
+      score += 3;
+      verdict = "의뢰 적절";
+      p.referGood += 1;
+      notes.push("레드플래그 → 의뢰 선택 적절(+3)");
+    }else{
+      // 레드플래그인데 약 선택
+      score -= (state.mode==="hard" ? 4 : 3);
+      verdict = "미의뢰(위험)";
+      p.mistakes += 1;
+      notes.push(`레드플래그인데 의뢰하지 않음(${state.mode==="hard"? "-4":"-3"})`);
+    }
+  }else{
+    // 일반 케이스
+    if(isCorrect){
+      score += 3; verdict = "정답";
+      p.correct += 1;
+      notes.push("정답 처방(+3)");
+    }else if(isAccept){
+      score += 2; verdict = "대안 적합";
+      notes.push("대안으로도 적합(+2)");
+    }else if(choseRefer){
+      // 의뢰했지만 레드플래그 아님 → 표준에서는 약간 감점, 튜토리얼은 0, 하드는 -1
+      if(state.mode==="tutorial"){
+        score += 0; verdict = "의뢰(무난)";
+        notes.push("안전하게 의뢰(0)");
+      }else{
+        score -= 1; verdict = "과의뢰";
+        p.mistakes += 1;
+        notes.push("레드플래그 없는데 의뢰(-1)");
+      }
+    }else{
+      score -= 1; verdict = "오답";
+      p.mistakes += 1;
+      notes.push("처방 미스(-1)");
+    }
+  }
+
+  // 2) 이유 작성(+2)
+  if((reason||"").trim().length >= 8){
+    score += 2;
+    notes.push("이유 작성(+2)");
+  }else{
+    notes.push("이유가 너무 짧음(0)");
+  }
+
+  // 3) 상담 체크(+1 조건부)
+  // 체크 중 케이스가 요구하는 항목을 포함하면 +1, 단 최대 +1
+  const needed = new Set(c.checks||[]);
+  const hit = checks.some(x => needed.has(x));
+  if(hit){
+    score += 1;
+    notes.push("필수 상담 포인트 체크(+1)");
+  }else{
+    notes.push("상담 포인트 미반영(0)");
+  }
+
+  // 4) 타임오버 페널티(표준/하드)
+  if(timeOver){
+    if(state.mode==="standard"){ score -= 1; notes.push("타임오버(-1)"); }
+    if(state.mode==="hard"){ score -= 2; notes.push("타임오버(-2)"); }
+  }
+
+  // 5) 누적 반영
+  p.score += score;
+
+  // 결과 UI
+  const pickedName = FORMULAS.find(f=>f.id===picked)?.name || picked;
+  const correctNames = (c.correct||[]).map(id => FORMULAS.find(f=>f.id===id)?.name || id).join(", ");
+  const altNames = (c.alt||[]).map(id => FORMULAS.find(f=>f.id===id)?.name || id).join(", ");
+  const rf = (c.redFlags||[]);
+
+  const badge =
+    verdict.includes("정답") ? `<span class="badgeOk">✅ ${verdict}</span>` :
+    verdict.includes("적절") ? `<span class="badgeOk">✅ ${verdict}</span>` :
+    verdict.includes("대안") ? `<span class="badgeWarn">🟨 ${verdict}</span>` :
+    verdict.includes("패스") ? `<span class="muted">⏭️ ${verdict}</span>` :
+    verdict.includes("의뢰") ? `<span class="badgeWarn">🟨 ${verdict}</span>` :
+                              `<span class="badgeBad">❌ ${verdict}</span>`;
+
+  $("resultBox").innerHTML = `
+    <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center;">
+      <div style="font-weight:900; font-size:14px;">${badge}</div>
+      <div style="font-weight:900;">이번 턴 점수: <span class="${score>=0?'badgeOk':'badgeBad'}">${score>=0?'+':''}${score}</span></div>
+    </div>
+    <div class="hr"></div>
+
+    <div class="tiny">
+      <b>내 선택:</b> ${pickedName}<br/>
+      <b>정답:</b> ${correctNames || "-"}<br/>
+      <b>대안:</b> ${altNames || "-"}<br/>
+      ${rf.length? `<div class="dangerBox" style="margin-top:10px;">
+        <div style="font-weight:900; color:var(--bad); margin-bottom:6px;">레드플래그(발화에 포함된 위험 신호)</div>
+        ${rf.map(x=>`• ${x}`).join("<br/>")}
+      </div>` : ""}
+      <div style="margin-top:10px;">
+        <b>해설:</b> ${c.explain}
+      </div>
+      <div style="margin-top:10px;">
+        <b>채점 로그:</b><br/>
+        ${notes.map(n=>`• ${n}`).join("<br/>")}
+      </div>
+    </div>
+  `;
+
+  $("btnNext").disabled = false;
+  $("btnGrade").disabled = true;
+  state.graded = true;
+  stopTimer();
+
+  renderPlayers();
+  setPills();
+
+  logLine(`${p.name} 채점 완료 · ${verdict} · ${score>=0?'+':''}${score}점 · 선택=${pickedName}`);
+}
+
+function getChecked(){
+  return Array.from(document.querySelectorAll('input[type="checkbox"][data-check]'))
+    .filter(x=>x.checked)
+    .map(x=>x.getAttribute("data-check"));
+}
+
+function autoTimeOver(){
+  // 시간 초과 시: 현재 선택을 기준으로 채점(패스 아님, 현실감)
+  gradeSelection({
+    picked: $("selFormula").value,
+    reason: $("txtReason").value,
+    checks: getChecked(),
+    skipped:false,
+    timeOver:true
+  });
+}
+
+function nextTurn(){
+  // 다음 플레이어로
+  state.curIdx = (state.curIdx + 1) % state.playerCount;
+  // 한 바퀴 돌면 라운드 증가
+  if(state.curIdx === 0){
+    state.round += 1;
+  }
+  state.currentCase = null;
+  pickNextCase();
+}
+
+function endGame(){
+  stopTimer();
+  $("speechText").textContent = "게임 종료! 점수판을 확인하세요.";
+  $("caseTags").innerHTML = `<span class="tag">END</span>`;
+  $("btnGrade").disabled = true;
+  $("btnNext").disabled = true;
+
+  // 승자
+  const sorted = [...state.players].sort((a,b)=>b.score-a.score);
+  const winner = sorted[0];
+  const summary = sorted.map((p,i)=>`${i+1}위 ${p.name}: ${p.score}점(정답률 ${p.total?Math.round(100*p.correct/p.total):0}%)`).join("<br/>");
+
+  $("resultBox").innerHTML = `
+    <div style="font-weight:1000; font-size:16px;">
+      🏁 종료! 우승: <span class="badgeOk">${winner.name}</span> (${winner.score}점)
+    </div>
+    <div class="hr"></div>
+    <div class="tiny">${summary}</div>
+    <div class="hr"></div>
+    <div class="tiny muted">
+      로그를 보고 “어떤 발화 단서에서 갈렸는지”를 복기하면 학습 효과가 커요.
+    </div>
+  `;
+  logLine(`게임 종료 · 우승=${winner.name} (${winner.score}점)`);
+}
+
+function startNewGame(){
+  // 설정값 반영
+  state.playerCount = clamp(parseInt($("cfgPlayers").value||"1",10),1,4);
+  state.rounds = clamp(parseInt($("cfgRounds").value||"12",10),5,30);
+  state.mode = $("cfgMode").value;
+  state.theme = $("cfgTheme").value;
+
+  initPlayers();
+  renderPlayers();
+
+  state.round = 1;
+  state.curIdx = 0;
+  state.usedIds = new Set();
+  state.casePool = buildCasePool();
+  state.currentCase = null;
+  state.graded = false;
+
+  $("selFormula").innerHTML = formulaOptionsHTML();
+  buildCheckGrid();
+
+  setPills();
+  $("log").textContent = "";
+  logLine(`새 게임 시작 · 모드=${modeLabel(state.mode)} · 테마=${themeLabel(state.theme)} · 라운드=${state.rounds} · 플레이어=${state.playerCount}`);
+
+  closeModal();
+  pickNextCase();
+}
+
+function clamp(n,min,max){ return Math.max(min, Math.min(max, n)); }
+
+/** ==========================
+ *  이벤트 바인딩
+ *  ========================== */
+function openModal(){ $("modal").style.display="flex"; }
+function closeModal(){ $("modal").style.display="none"; }
+
+$("btnHelp").addEventListener("click", openModal);
+$("btnCloseModal").addEventListener("click", closeModal);
+$("btnStart").addEventListener("click", startNewGame);
+
+$("btnReset").addEventListener("click", ()=>{
+  openModal();
+});
+
+$("btnGrade").addEventListener("click", ()=>{
+  if(!state.currentCase) return;
+  gradeSelection({
+    picked: $("selFormula").value,
+    reason: $("txtReason").value,
+    checks: getChecked(),
+    skipped:false,
+    timeOver:false
+  });
+});
+
+$("btnNext").addEventListener("click", ()=>{
+  if(!state.graded) return;
+  nextTurn();
+});
+
+$("btnSkip").addEventListener("click", ()=>{
+  if(!state.currentCase) return;
+  gradeSelection({
+    picked: $("selFormula").value,
+    reason: $("txtReason").value,
+    checks: getChecked(),
+    skipped:true,
+    timeOver:false
+  });
+});
+
+document.addEventListener("keydown", (e)=>{
+  if(e.key === "?"){ openModal(); }
+  if(e.key.toLowerCase() === "r"){
+    // 라운드 리셋(현재 케이스 다시 뽑기)
+    if(state.currentCase){
+      state.usedIds.delete(state.currentCase.id);
+      state.currentCase = null;
+      pickNextCase();
+      logLine("라운드 리셋(R)");
+    }
+  }
+  if(e.key === "Enter"){
+    // 모달 열려있으면 무시
+    if($("modal").style.display==="flex") return;
+    if(!$("btnGrade").disabled) $("btnGrade").click();
+    else if(!$("btnNext").disabled) $("btnNext").click();
+  }
+});
+
+/** 초기 */
+(function boot(){
+  $("selFormula").innerHTML = formulaOptionsHTML();
+  buildCheckGrid();
+  openModal();
+  setPills();
+  $("log").textContent = "로그가 여기에 쌓입니다.\n";
+})();
+</script>
+</body>
+</html>
